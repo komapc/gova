@@ -1,62 +1,35 @@
 # Gova — Testoj
 
-## Kiel Ruli Testojn
-
-### Retumila Testoj (REKOMENDITA)
-Malfermu `tests/run-tests.html` en via retumilo por vidi interaktivajn test-rezultojn.
+## Kiel ruli la testojn
 
 ```bash
-# Starigi lokan servilon
-python3 -m http.server 8000
-# Poste malfermu: http://localhost:8000/tests/run-tests.html
+npm test
 ```
 
-### Node.js Testoj
-⚠️ **Noto**: La testoj estas dizajnitaj por retumila medio. Por Node.js-testoj, vi bezonus aldoni eksportajn deklaron al la moduloj.
+`npm test` rulas `tests/node-runner.cjs` en Node.js. CI rulas ĝin ĉe ĉiu puŝo kaj tirpeto, post `npm run lint`.
 
-Por nun, uzu la retumilan test-rulilon supre.
+La rulilo:
+- unue testas sin mem: se nesukcesa nesinkrona testo ne fiaskigus la ruladon, la rulado tuj fiaskas;
+- donas al la testdosieroj `test(nomo, fn)` kaj `beforeEach(fn)`, rulas la testojn unu post la alia kaj atendas (`await`) ĉiun;
+- fine kontrolas, ke la generitaj lingvaj paĝoj (`/`, `/ru/`, `/eo/`) kongruas kun `index.html` kaj `js/i18n.js` (se ne: `npm run build:lang`);
+- eliras kun kodo 1 ĉe ajna eraro, ankaŭ se testaro registras neniun teston.
 
-## Test-Kovrado
+## Testaroj
 
-### Units Module (`js/units.js`)
-- ✓ Konverto metroj → futoj
-- ✓ Absoluta alteco-kalkulado
-- ✓ Relativa alteco-kalkulado
-- ✓ Formatado en metroj
-- ✓ Formatado en futoj
-- ✓ Prefiksoj por relativaj valoroj (+/-)
-- ✓ Precizeco-formatado
-- ✓ Null-valoro-traktado
+| Testaro | Dosiero | Modulo | Kion ĝi kontrolas |
+|---|---|---|---|
+| Units | `units.test.js` | `js/units.js` | metroj → futoj, formatado de alteco kaj precizeco, +/− prefiksoj, null-valoroj |
+| Storage | `storage.test.js` | `js/storage.js` | unuo, lasta alteco kaj precizeco, baza alteco, nevalidaj valoroj |
+| History | `history.test.js` | `js/history.js` | registroj, rondigo, ignorado de tujaj duobligoj, statistikoj, CSV-eksporto, maldensigo |
+| SavedPoints | `saved-points.test.js` | `js/saved-points.js` | konservi, renomi kaj forigi punktojn, la limo de 20, hodiaŭaj maksimumo kaj minimumo |
+| Coords | `coords.test.js` | `js/coords.js` | konverto al ITM (EPSG:2039) |
+| GPS | `gps.test.js` | `js/gps.js` | premo ↔ alteco, barometra kalibrado, GPS-eraraj ŝlosiloj kaj iliaj tradukoj |
+| Geoid | `geoid.test.js` | `js/geoid.js` | EGM96-geoida undulacio N; la GROUND-cimo apud Goteborg |
 
-### Storage Module (`js/storage.js`)
-- ✓ Unuo-konservado (m/ft)
-- ✓ Lasta alteco-konservado
-- ✓ Precizeco-konservado
-- ✓ Loknomo-konservado
-- ✓ Baza alteco-konservado
-- ✓ Baza alteco-forigado
-- ✓ Nevalida datumoj-traktado
+## Aldoni testaron
 
-## Mankantaj Testoj
+La listo de testaroj estas fiksa. Novan `tests/*.test.js` aldonu al la tabelo `SUITES` en `tests/node-runner.cjs`, alie ĝi ne ruliĝas.
 
-### GPS Module (`js/gps.js`)
-GPS-testoj bezonas mock-objektojn por `navigator.geolocation` kaj `fetch` API.
-Konsideru aldoni:
-- Geolocation API mock
-- Fetch API mock por Open-Elevation
-- Timeout-traktado
-- Error-traktado
+## Retumila rulilo
 
-### App Module (`js/app.js`)
-App-testoj bezonas DOM-simuladon kaj event-traktadon.
-Konsideru aldoni:
-- DOM-interagoj
-- Touch/click event-traktado
-- Settings overlay-funkciado
-- BroadcastChannel-sinkronigo
-
-## Estontaj Plibonigoj
-- Aldoni E2E-testojn per Playwright aŭ Cypress
-- Aldoni test-kovradan raporton
-- Aŭtomatigi testojn en CI/CD
-- Aldoni performance-testojn
+`tests/run-tests.html` enhavas proprajn, malnovajn kopiojn de nur la testoj de Units kaj Storage, kaj ne ŝargas la dosierojn `tests/*.test.js`. Ĝi do ne montras tion, kion `npm test` kontrolas. Fidu `npm test`.
